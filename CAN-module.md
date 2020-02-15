@@ -39,14 +39,14 @@ Attach a CAN device to a CAN module. When the device is attached no filters are 
 Arguments:
 
 * id: CAN module identifier, for example can.CAN0.
-* speed: speed for the CAN bus expressed in bits/s.
+* speed: speed for the CAN bus expressed in Kbps. Can be either 1000, 800, 500, 250, 125, 100, 50 or 25.
 * rx queue (optional): the size of the rx queue expressed in number of frames. If not provided rx queue is set to 200 frames.
 
 Returns: noting, or an exception.
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 ```
 
 ## can.addfilter(id, from, to)
@@ -62,8 +62,8 @@ Arguments:
 Returns: noting, or an exception.
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 
 -- Accept only packets from 200 to 250
 can.addfilter(can.CAN0, 200, 250)
@@ -82,8 +82,8 @@ Arguments:
 Returns: noting, or an exception.
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 
 -- Accept only packets from 200 to 250
 can.addfilter(can.CAN0, 200, 250)
@@ -112,8 +112,8 @@ Returns: nothing, or an exception.
 
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 
 -- Send a data frame with standard identifier 100 and contents 1234
 can.send(can.CAN0, 100, can.STD, 4, "1234")
@@ -195,8 +195,8 @@ Arguments:
 Returns: nothing, or an exception.
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 
 can.dump(can.CAN0)
 can0  00000064  [8] 10 bf ba 52 4d 3f dd 80
