@@ -136,8 +136,8 @@ Returns:
 
 
 ```lua
--- Attach the CAN device to CAN0 at 1000 bits/s
-can.attach(can.CAN0, 1000)
+-- Attach the CAN device to CAN0 at 500 Kbps
+can.attach(can.CAN0, 500)
 
 -- Receive data frame
 id, type, len, data = can.receive(can.CAN0)
