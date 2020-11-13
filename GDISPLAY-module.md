@@ -642,7 +642,7 @@ z, x, y = gdisplay.getrawtouch()
 ```
 For the `gdisplay.ILI9341` driver which is most likely associated with a XPT2046 chip, raw values have a 12 bits or 4096 max value
 
-## gdisplay.setcal()
+## gdisplay.setcal(xcal, ycal)
 
 Set calibration values for the touch sensor.
 
