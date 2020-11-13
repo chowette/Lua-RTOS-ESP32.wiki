@@ -41,7 +41,7 @@ Arguments:
 * namespace (string): the namespace to check the key-value pair existence.
 * key (string): the key name to to check.
 
-Returns: linked value, or an exception.
+Returns: a boolean indicating if the key exist or not.
 
 ```lua
 nvs.exists("settings","timeout")
@@ -56,7 +56,7 @@ Arguments:
 * namespace (string): the namespace where the key is.
 * key (string): the key name remove in namespace.
 
-Returns: a boolean indicating if the key has been removed (true), or an exception.
+Returns: a boolean indicating if the key has been removed (true), or not.
 
 ```lua
 nvs.rm("settings","timeout")
