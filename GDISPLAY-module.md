@@ -16,10 +16,10 @@ There are functions in this module that are not compatible with some displays. F
 |              | ST7735G_144  | Green tab, 1.44"           | gdisplay.ST7735G_144 |
 |              | ST7735_096   | Green tab, 0.96"           | gdisplay.ST7735_096  |
 | PCD8544      | ---          | Nokia 5110                 | gdisplay.PCD8544     |
-| ILI9341      | ---          | ---                        | gdisplay.ILI9341     |
+| ILI9341      | ILI9341      | 240 x 320 pixels           | gdisplay.ILI9341     |
 | SSD1306      | 128 x 32     | 128 x 32 pixels            | gdisplay.SSD1306_128_32 |
 |              | 128 x 64     | 128 x 64 pixels            | gdisplay.SSD1306_128_64 |
-|              |  96 x 16     | 96 x 16 pixels            | gdisplay.SSD1306_96_16 |
+|              |  96 x 16     | 96 x 16 pixels             | gdisplay.SSD1306_96_16 |
 
 # System fonts
 
@@ -91,6 +91,32 @@ You can reference a color in two ways:
    | gdisplay.PURPLE      | gdisplay.RED       |
    | gdisplay.WHITE       | gdisplay.YELLOW    |
 
+## gdisplay.rgb(r,g,b)
+
+Convert the R (red), G (green) and B (blue) components to the internal color value. Each component is assumed to be between 0 to 255.
+
+Arguments:
+
+ - r: the red component, a value between 0 and 255
+ - g: the red component, a value between 0 and 255
+ - b: the red component, a value between 0 and 255
+
+Returns: a color value as an integer.
+
+
+## gdisplay.hsb2rgb(hue, saturation, brightness)
+
+Converts the components of a color, as specified by the HSB model (also know as [HSV](https://en.wikipedia.org/wiki/HSL_and_HSV)), to an equivalent set of values for the default RGB model.
+
+
+Arguments:
+
+ - hue: the angle in the HSB color model. only the part fractional part is used and converted to an angle
+ - saturation : between 0 and 1. ( 0 means white ) 
+ - brightness : also known as value between 0 and 1. ( 0 means black )
+
+Returns: a color value as an integer.
+
 
 # General purpose functions
 
@@ -135,13 +161,13 @@ Returns: the screen size, or an exception
 
 ## gdisplay.clear([color])
 
-Clear the display to the specified color. Any text property is change when the display is clear, such as text wrap, text orientation, etc ...
+Clear the display to the specified color. Any text property is reset when the display is cleared, such as text wrap, text orientation, etc ...
 
 Arguments:
 
-* color (optional): the [color](#colors) used to fill de display. The default color depends on the display chipset, for example in TFT displays it is black, and in monochrome LCD displays it is white. In general, the default color is one that keeps all of the screen pixels off.
+* color (optional): the [color](#colors) used to fill the display. The default color depends on the display chipset, for example in TFT displays it is black, and in monochrome LCD displays it is white. In general, the default color is one that keeps all of the screen pixels off.
 
-Returns: noting, or an exception.
+Returns: nothing, or an exception.
 
 ```lua
 -- Clear the display to RED
@@ -301,6 +327,57 @@ gdisplay.setfont(gdisplay.UBUNTU16_FONT)
 -- Write text at the center of the string
 gdisplay.write({gdisplay.CENTER,gdisplay.CENTER},"WHITECAT")
 ```
+
+
+## gdisplay.stringpos(point, string)
+
+Get the string actual position and size.
+
+Arguments:
+
+* point: the [point coordinates](#points) where draw text. You can use the following special coordinates to drawing text:
+
+   * For the x component: 
+
+     gdisplay.RIGHT: align text to the right
+     gdisplay.LEFT: align text to the left
+     gdisplay.CENTER: align text to the center
+     gdisplay.LASTX: draw text at last x position
+
+   * For the y component: 
+
+     gdisplay.BOTTOM: align text to the bottom
+     gdisplay.CENTER: align text to the center
+     gdisplay.LASTY: draw text at last y position
+
+* string : the text to display.
+
+Returns: the text position and size, or an exception.
+
+* x: text left position in pixel. Useful when using special coordinates
+* y: text top position in pixel. Useful when using special coordinates
+* w: text width in pixel. Depend on the selected font
+* h: text height in pixel. Depend on the selected font
+
+```lua
+gdisplay.attach(gdisplay.ILI9341, gdisplay.LANDSCAPE_FLIP, false)
+gdisplay.clear()
+
+-- Set the font to UBUNTU16_FONT
+gdisplay.setfont(gdisplay.UBUNTU16_FONT)
+pos = {gdisplay.CENTER,gdisplay.CENTER}
+
+-- Write text at the center of the string
+gdisplay.write(pos,"WHITECAT")
+
+-- get the string position and size
+x,y,w,h = gdisplay.stringpos(pos,"WHITECAT")
+
+-- draw a rectangle around the text
+gdisplay.rect({x,y}, w, h, gdisplay.RED)
+
+```
+
 
 ## gdisplay.setforeground(color)
 
@@ -519,6 +596,78 @@ gdisplay.qrcode({0,0}, content)
 
 Each segment consists of a table with two attributes: `mode` and `val`. Instead of `val` the key `value` or `text` can be used, which are synonym.
 Supported values for `mode` are: gdisplay.MODE_NUMERIC, gdisplay.MODE_ALPHANUM, gdisplay.MODE_BYTE or gdisplay.MODE_ECI
+
+
+# Touch functions
+
+## gdisplay.gettouch()
+
+
+Get current touch pressure (z) and position (x, y) in pixels. Remember that for the same display, the screen size may vary depending on the screen's orientation.
+
+Note that you must first use the [`gdisplay.setcal()`](#gdisplaysetcal) function before having useful values.
+
+Arguments: nothing.
+
+Returns: the touch pressure and position, or an exception
+
+* z: pressure in ?????
+* x: horizontal touch position in pixels
+* y: vertical touch position in pixels
+
+```lua
+-- Get the touch position
+z, x, y = gdisplay.gettouch()
+if z > 0 then 
+   -- touch occurs, you can use x and y values
+end
+```
+
+## gdisplay.getrawtouch()
+
+Get the raw touch pressure and position. Those values are useful to perform screen calibration.
+
+
+Arguments: nothing.
+
+Returns: the unprocessed touch pressure and position, or an exception
+
+* z: pressure in ?????
+* x: horizontal touch in ???
+* y: vertical touch position in ???
+
+```lua
+-- Get the raw touch position
+z, x, y = gdisplay.getrawtouch()
+```
+For the `gdisplay.ILI9341` driver which is most likely associated with a XPT2046 chip, raw values have a 12 bits or 4096 max value
+
+## gdisplay.setcal()
+
+Set calibration values for the touch sensor.
+
+Arguments: 
+
+* xcal: horizontal calibration values
+* ycal: vertical calibration values
+
+Calibration values are driver specifics.
+
+* ILI9341: use the following formula `(minraw << 16) + maxraw` 
+
+```lua
+-- touch top left 
+ z, minrawx, minrawy = gdisplay.getrawtouch()
+
+-- touch bottom right
+ z, maxrawx, maxrawy = gdisplay.getrawtouch()
+
+-- set calibration
+gdisplay.setcal((minrawx << 16) + maxrawx, (minrawy<<16) + maxrawy)  
+
+```
+
+
 
 
 ## Full examples
